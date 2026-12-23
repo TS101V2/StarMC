@@ -10,7 +10,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("cargo::rerun-if-changed=build/java.rs");
     println!("cargo::rerun-if-changed=build/protobufs.rs");
     println!("cargo::rerun-if-changed=build/wit_enums.rs");
-    println!("cargo::rerun-if-changed=../java/patchbukkit/build/libs/patchbukkit.jar");
+    println!("cargo::rerun-if-changed=../java/patchbukkit/build/libs/starmc.jar");
     println!("cargo::rerun-if-changed=resources/jassets/");
     env_logger::init();
 
