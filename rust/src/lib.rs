@@ -33,7 +33,7 @@ pub fn init_plugin_instance() {
 
 pub fn on_load_wit(context: WitContext) -> Result<(), String> {
     wit::init_wit_tracing();
-    tracing::info!("Starting PatchBukkit");
+    tracing::info!("Starting StarMC");
 
     let plugin = PLUGIN_INSTANCE.get_or_init(PatchBukkitPlugin::new);
     let context = Arc::new(context);
@@ -41,12 +41,12 @@ pub fn on_load_wit(context: WitContext) -> Result<(), String> {
 
     let base = get_base_directory(&context)?;
     std::fs::create_dir_all(&base)
-        .map_err(|e| format!("Failed to create PatchBukkit base directory: {e}"))?;
+        .map_err(|e| format!("Failed to create StarMC base directory: {e}"))?;
 
     let mut config_path = base;
-    config_path.push("patchbukkit.config.toml");
+    config_path.push("starmc.config.toml");
     let config = PatchBukkitConfig::get_or_create(config_path)
-        .map_err(|e| format!("Failed to setup PatchBukkit config: {e}"))?;
+        .map_err(|e| format!("Failed to setup StarMC config: {e}"))?;
 
     if config.settings.block_joins_until_ready {
         context.register_event(
@@ -69,7 +69,7 @@ pub fn on_load_wit(context: WitContext) -> Result<(), String> {
     let server_clone = Arc::clone(&server);
 
     // Run JVM initialization and Paper's native plugin bootstrap in a background task
-    // on PatchBukkit's dedicated runtime so Pumpkin's main startup is never blocked.
+    // on StarMC's dedicated runtime so Pumpkin's main startup is never blocked.
     plugin.runtime.spawn(async move {
         tracing::info!("Initializing JVM and loading plugins via Paper in background...");
 
@@ -176,14 +176,14 @@ pub fn on_load_wit(context: WitContext) -> Result<(), String> {
                     }
                 });
 
-                tracing::info!("PatchBukkit background initialization complete");
+                tracing::info!("StarMC background initialization complete");
             }
             Ok(Err(e)) => tracing::error!("Failed to initialize JVM and plugins: {e:#}"),
             Err(e) => tracing::error!("Unable to receive response from JVM initialization: {e}"),
         }
     });
 
-    tracing::info!("PatchBukkit loaded successfully");
+    tracing::info!("StarMC loaded successfully");
     Ok(())
 }
 
@@ -200,7 +200,7 @@ pub fn on_unload_wit(_context: WitContext) -> Result<(), String> {
             .blocking_send(JvmCommand::DisableAllPlugins { respond_to: tx })
             .map_err(|e| format!("Failed to send command to disable all plugins: {e}"))?;
         rx.blocking_recv()
-            .map_err(|e| format!("Unable to receive response from disable all plugins: {e}"))?
+            .map_err(|e| format!("Unable to receive response from disable all plugins: {e}"))?;
             .map_err(|e| format!("Failed to disable all plugins: {e}"))?;
     }
 
@@ -211,7 +211,7 @@ pub fn on_unload_wit(_context: WitContext) -> Result<(), String> {
             .blocking_send(JvmCommand::Shutdown { respond_to: tx })
             .map_err(|e| format!("Failed to send command to shutdown: {e}"))?;
         rx.blocking_recv()
-            .map_err(|e| format!("Unable to receive response from shutdown: {e}"))?
+            .map_err(|e| format!("Unable to receive response from shutdown: {e}"))?;
             .map_err(|e| format!("Failed to shutdown: {e}"))?;
     }
 
@@ -229,16 +229,16 @@ impl PatchBukkitPlugin {
         let runtime = Arc::new(
             tokio::runtime::Builder::new_multi_thread()
                 .worker_threads(4)
-                .thread_name("patchbukkit-worker")
+                .thread_name("starmc-worker")
                 .enable_all()
                 .build()
-                .expect("Failed to create PatchBukkit Tokio runtime"),
+                .expect("Failed to create StarMC Tokio runtime"),
         );
 
         let (tx, rx) = mpsc::channel(4096);
 
         std::thread::Builder::new()
-            .name("patchbukkit-jvm-worker".to_string())
+            .name("starmc-jvm-worker".to_string())
             .spawn(move || {
                 JvmWorker::new(rx).attach_thread();
             })

@@ -6,6 +6,12 @@ plugins {
 
 val protobufVersion = "4.36.2"
 
+// Surface rebrand: the shipped artifact is starmc.jar (project/internal
+// names keep their historical PatchBukkit identifiers).
+base {
+    archivesName = "starmc"
+}
+
 sourceSets {
     main {
         proto {
@@ -68,8 +74,8 @@ dependencies {
         testImplementation(it)
     }
 
-    // Not shipped by Paper (or needed in a newer version), bundled into patchbukkit.jar.
-    // protobuf-java must be >= the protoc version; patchbukkit.jar is placed before
+    // Not shipped by Paper (or needed in a newer version), bundled into starmc.jar.
+    // protobuf-java must be >= the protoc version; starmc.jar is placed before
     // Paper's libraries on the classpath so this copy wins.
     implementation("com.google.protobuf:protobuf-java:$protobufVersion")
     implementation("commons-logging:commons-logging:1.4.0")
