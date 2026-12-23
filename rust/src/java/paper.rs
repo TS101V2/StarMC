@@ -1,6 +1,6 @@
 //! Runtime acquisition of the Paper server.
 //!
-//! PatchBukkit runs the real CraftBukkit / NMS classes, but must never
+//! StarMC runs the real CraftBukkit / NMS classes, but must never
 //! redistribute Mojang code. Instead we download the Paperclip jar from
 //! PaperMC at runtime, let it patch the vanilla server locally
 //! (`-Dpaperclip.patchonly=true`), and put the resulting jars on the JVM
@@ -21,11 +21,11 @@ use crate::config::patchbukkit::PaperConfig;
 
 const FILL_API: &str = "https://fill.papermc.io/v3/projects/paper";
 const USER_AGENT: &str = concat!(
-    "PatchBukkit/",
+    "StarMC/",
     env!("CARGO_PKG_VERSION"),
-    " (https://github.com/Pumpkin-MC/PatchBukkit)"
+    " (https://github.com/TS101V2/StarMC)"
 );
-const INSTALL_MARKER: &str = ".patchbukkit-installed";
+const INSTALL_MARKER: &str = ".starmc-installed";
 
 #[derive(Deserialize)]
 struct BuildInfo {
