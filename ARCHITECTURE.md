@@ -1,9 +1,14 @@
 # Architecture
 
-PatchBukkit is a plugin for PumpkinMC that enables Paper, Spigot, and Bukkit plugins
+StarMC is a plugin for PumpkinMC that enables Paper, Spigot, and Bukkit plugins
 to run on the Pumpkin server. It bridges Pumpkin's Rust-native plugin API with Java's
 Bukkit/Paper ecosystem by embedding a JVM and reimplementing the server-side Bukkit API
 surface.
+
+StarMC is a surface-level rebrand of [PatchBukkit](https://github.com/Pumpkin-MC/PatchBukkit):
+user-visible names, artifacts, and configuration directories use the StarMC identity, while
+the Java packages (`org.patchbukkit`), protobuf definitions, and FFI bridge keep their
+historical PatchBukkit identifiers.
 
 As such the project is split between two different components:
  1. a Rust dynamic library (the Pumpkin plugin)
@@ -11,19 +16,19 @@ As such the project is split between two different components:
 
 They communicate at runtime through JNI and a Protocol Buffer-based FFI bridge.
 
-## PatchBukkit lifecycle
+## StarMC lifecycle
 
-### Starting PatchBukkit
+### Starting StarMC
 
-When PatchBukkit is started, it performs the following steps:
+When StarMC is started, it performs the following steps:
  1. Creates a new thread for the Java virtual machine (JVM) and initializes the `JvmWorker` struct.
  2. Stores a handle to send commands to the `JvmWorker`.
- 3. Pumpkin triggers the on_load function in PatchBukkit.
-    - As part of this process, PatchBukkit first discovers all of the JAR files in the `patchbukkit-plugins/` directory.
+ 3. Pumpkin triggers the on_load function in StarMC.
+    - As part of this process, StarMC first discovers all of the JAR files in the `starmc-plugins/` directory.
     - It then loads each Jar file into the JVM by sending a `JvmCommand::LoadPlugin` command to the `JvmWorker`.
-    - After that PatchBukkit extracts the embedded `patchbukkit.jar` into the jassets directory.
-    - PatchBukkit never ships Mojang code. Instead, on first start `rust/src/java/paper.rs` downloads the Paperclip jar for the configured `[paper]` version/build from PaperMC, verifies its SHA-256 and patches it locally (`-Dpaperclip.patchonly=true`) into `patchbukkit/cache/paper/`. The patched server jar (real CraftBukkit + NMS) and its libraries are put on the JVM classpath after `patchbukkit.jar`.
-    - PatchBukkit then tells the `JvmWorker` to start the JVM via `JvmCommand::Initialize`.
+    - After that StarMC extracts the embedded `starmc.jar` into the jassets directory.
+    - StarMC never ships Mojang code. Instead, on first start `rust/src/java/paper.rs` downloads the Paperclip jar for the configured `[paper]` version/build from PaperMC, verifies its SHA-256 and patches it locally (`-Dpaperclip.patchonly=true`) into `starmc/cache/paper/`. The patched server jar (real CraftBukkit + NMS) and its libraries are put on the JVM classpath after `starmc.jar`.
+    - StarMC then tells the `JvmWorker` to start the JVM via `JvmCommand::Initialize`.
     - Finally, we load the plugins and enable them all via sending a `JvmCommand::InstantiateAllPlugins` and `JvmCommand::EnableAllPlugins` command to the `JvmWorker`.
 
 Now you might be wondering why we keep JvmWorker on its own thread. The reason
@@ -39,7 +44,7 @@ the JVM is not accessed from multiple threads simultaneously.
  4. Finally, we enable all plugins upon `JvmCommand::EnableAllPlugins` by calling `enablePlugin()` on Paper's `PluginManager` and syncing registered plugin commands with Pumpkin.
 
 
-### Stopping PatchBukkit
+### Stopping StarMC
  
  1. We disable all plugins by sending the `JvmCommand::DisableAllPlugins` command to the `JvmWorker`.
  2. We terminate the Jvm thread by sending the `JvmCommand::Shutdown`.
@@ -80,15 +85,15 @@ communication between Rust and Java without manual struct layout management.
 
 ## File Structure
 
-`java/` contains all of the Java code for PatchBukkit.
-`rust/` contains all of the Rust code for PatchBukkit.
+`java/` contains all of the Java code for StarMC.
+`rust/` contains all of the Rust code for StarMC.
 `proto/` contains Protocol Buffer definitions for the FFI bridge.
 
 ## Architectural Principles: Authentic Server Emulation (Zero Plugin Hacks)
 
-A foundational architectural requirement of PatchBukkit is: **Never introduce plugin-specific logic, hardcoded plugin names, or bespoke shims in production code.**
+A foundational architectural requirement of StarMC is: **Never introduce plugin-specific logic, hardcoded plugin names, or bespoke shims in production code.**
 
-When Pumpkin and PatchBukkit mimic authentic Paper/Bukkit/NMS server contracts faithfully, any well-behaved Bukkit/Paper plugin will work out-of-the-box without workarounds.
+When Pumpkin and StarMC mimic authentic Paper/Bukkit/NMS server contracts faithfully, any well-behaved Bukkit/Paper plugin will work out-of-the-box without workarounds.
 
 ### Key Rules for Production Code (`src/main/` and `rust/src/`):
 
@@ -108,7 +113,7 @@ When Pumpkin and PatchBukkit mimic authentic Paper/Bukkit/NMS server contracts f
    - Events must follow the authentic Paper lifecycle order. When a player joins:
      1. Player connection and virtual channel pipeline are established.
      2. `PlayerJoinEvent` is dispatched to all registered listeners through Bukkit's standard `PluginManager.callEvent()`.
-     3. Subsequent play packets (e.g., initial teleport `ClientboundPlayerPositionPacket`, chunks) are processed.
+     3. Subsequent play packets (e.g. initial teleport `ClientboundPlayerPositionPacket`, chunks) are processed.
    - Standard Bukkit event dispatching must notify all registered listeners equally—never cherry-pick listeners by class name or package.
 
 4. **Generic Netty Pipeline Interception**:
@@ -154,5 +159,5 @@ Now it might seem unusual to have the `build.rs` file as an important part of th
 but in this project, it is very important. The build process is split into modules under `rust/build/`:
 
 1. `rust/build/main.rs` - Entry point that orchestrates the build
-2. `rust/build/java.rs` - Embeds the PatchBukkit jar (which only bundles dependencies the Paper server does not ship; the Paper dev bundle is compile-only)
+2. `rust/build/java.rs` - Embeds the StarMC jar (which only bundles dependencies the Paper server does not ship; the Paper dev bundle is compile-only)
 3. `rust/build/protobufs.rs` - Generates Rust protobuf code and FFI entry points from `.proto` definitions
