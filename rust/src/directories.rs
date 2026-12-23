@@ -21,8 +21,8 @@ pub fn get_base_directory(context: &WitContext) -> Result<PathBuf, String> {
         .map_err(|_| "Failed to get absolute directory from relative")?;
     let server_root = data_folder
         .parent()
-        .ok_or("Failed to determine server root from PatchBukkit data folder")?;
-    Ok(server_root.join("patchbukkit"))
+        .ok_or("Failed to determine server root from StarMC data folder")?;
+    Ok(server_root.join("starmc"))
 }
 
 pub fn setup_directories(
@@ -33,13 +33,13 @@ pub fn setup_directories(
         .map_err(|_| "Failed to get absolute directory from relative")?;
     let server_root = data_folder
         .parent()
-        .ok_or("Failed to determine server root from PatchBukkit data folder")?;
-    let base = server_root.join("patchbukkit");
+        .ok_or("Failed to determine server root from StarMC data folder")?;
+    let base = server_root.join("starmc");
 
     let plugins = if Path::new(plugins_dir_name).is_absolute() {
         PathBuf::from(plugins_dir_name)
-    } else if plugins_dir_name == "patchbukkit-plugins" {
-        base.join("patchbukkit-plugins")
+    } else if plugins_dir_name == "starmc-plugins" {
+        base.join("starmc-plugins")
     } else {
         server_root.join(plugins_dir_name)
     };
@@ -55,7 +55,7 @@ pub fn setup_directories(
     fs::create_dir_all(&plugins)
         .map_err(|err| format!("Failed to create plugins folder: {err:?}"))?;
 
-    let patchbukkit_jar_dest = jassets.join("patchbukkit.jar");
+    let starmc_jar_dest = jassets.join("starmc.jar");
 
     let candidates = [
         server_root
@@ -63,19 +63,19 @@ pub fn setup_directories(
             .join("patchbukkit")
             .join("build")
             .join("libs")
-            .join("patchbukkit.jar"),
+            .join("starmc.jar"),
         server_root
-            .join("patchbukkit")
+            .join("starmc")
             .join("java")
             .join("patchbukkit")
             .join("build")
             .join("libs")
-            .join("patchbukkit.jar"),
+            .join("starmc.jar"),
     ];
 
     for candidate in &candidates {
         if candidate.exists() {
-            let _ = fs::copy(candidate, &patchbukkit_jar_dest);
+            let _ = fs::copy(candidate, &starmc_jar_dest);
             break;
         }
     }
