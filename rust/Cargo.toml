@@ -1,9 +1,9 @@
 [package]
-name = "patchbukkit"
+name = "starmc"
 version = "0.2.2"
 edition = "2024"
-authors = ["PumpkinMC Contributors"]
-description = "Compatibility layer for running Bukkit, Spigot, and Paper plugins on Pumpkin"
+authors = ["StarMC Contributors", "PumpkinMC Contributors"]
+description = "Compatibility layer for running Bukkit, Spigot, and Paper plugins on Pumpkin (StarMC, a fork of PatchBukkit)"
 
 build = "build/main.rs"
 

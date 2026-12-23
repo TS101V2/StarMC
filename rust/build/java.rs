@@ -8,21 +8,21 @@ pub fn setup_java(base: PathBuf) {
     java_path.pop();
     let java_path = java_path.join("java");
 
-    let patchbukkit_jar = java_path
+    let starmc_jar = java_path
         .join("patchbukkit")
         .join("build")
         .join("libs")
-        .join("patchbukkit.jar");
+        .join("starmc.jar");
 
-    if !patchbukkit_jar.exists() {
+    if !starmc_jar.exists() {
         panic!(
-            "Failed to find patchbukkit.jar, build the java library first by running `./gradlew build` in the java directory!"
+            "Failed to find starmc.jar, build the java library first by running `./gradlew build` in the java directory!"
         );
     }
 
     fs::create_dir_all(&jassets).unwrap();
-    let dest_patchbukkit = jassets.join("patchbukkit.jar");
-    fs::copy(&patchbukkit_jar, &dest_patchbukkit)
-        .map_err(|err| format!("Failed to copy patchbukkit.jar to resources/jassets: {err:?}"))
+    let dest_starmc = jassets.join("starmc.jar");
+    fs::copy(&starmc_jar, &dest_starmc)
+        .map_err(|err| format!("Failed to copy starmc.jar to resources/jassets: {err:?}"))
         .unwrap();
 }

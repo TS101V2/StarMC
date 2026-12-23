@@ -7,7 +7,7 @@ assignees: ''
 ---
 
 **Prerequisites**
-- [ ] I am using the latest git commit of PatchBukkit on my server
+- [ ] I am using the latest git commit of StarMC on my server
 - [ ] I am using the latest git commit of Pumpkin-MC as my server
 
 **Plugin**  

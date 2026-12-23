@@ -17,8 +17,8 @@ for arg in "$@"; do
 done
 
 if [ -d "$DIR/../Pumpkin/plugins" ]; then
-    cp --remove-destination -v "$DIR/rust/target/$TARGET_DIR/libpatchbukkit.so" "$DIR/../Pumpkin/plugins/libpatchbukkit.so"
-    if [ -d "$DIR/../Pumpkin/plugins/data/patchbukkit/jassets" ]; then
-        cp --remove-destination -v "$DIR/java/patchbukkit/build/libs/patchbukkit.jar" "$DIR/../Pumpkin/plugins/data/patchbukkit/jassets/patchbukkit.jar"
+    cp --remove-destination -v "$DIR/rust/target/$TARGET_DIR/libstarmc.so" "$DIR/../Pumpkin/plugins/libstarmc.so"
+    if [ -d "$DIR/../Pumpkin/plugins/data/starmc/jassets" ]; then
+        cp --remove-destination -v "$DIR/java/patchbukkit/build/libs/starmc.jar" "$DIR/../Pumpkin/plugins/data/starmc/jassets/starmc.jar"
     fi
 fi
